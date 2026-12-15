@@ -246,11 +246,13 @@
     if (state.theme === 'dim') document.body.classList.add('mode-dim');
     if (state.theme === 'dusk') document.body.classList.add('mode-dusk');
 
-    // Update theme-color meta tag dynamically
+    // Update theme-color meta tag & root background dynamically
+    const themeBg = state.theme === 'dim' ? '#100C17' : (state.theme === 'dusk' ? '#211932' : '#181322');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', state.theme === 'dim' ? '#100C17' : (state.theme === 'dusk' ? '#211932' : '#181322'));
+      metaTheme.setAttribute('content', themeBg);
     }
+    document.documentElement.style.backgroundColor = themeBg;
 
     document.getElementById('heroEyebrowText').textContent = Config.formatHeroEyebrow();
     document.getElementById('greetingTime').textContent = Config.dynamicMalayGreeting(state.theme);
@@ -422,7 +424,7 @@
       document.getElementById('calEventTime').textContent = 'Tiada pelan khusus · Tap Calendar ›';
     } else {
       document.getElementById('calEventTitle').textContent = 'Nothing else coming up.';
-      document.getElementById('calEventTime').textContent = 'Add a plan or mark shifts in Calendar ›';
+      document.getElementById('calEventTime').textContent = 'Add a plan or mark shifts';
     }
 
     // Card 3: 3-Column Lists Counters
@@ -1552,8 +1554,17 @@
     !location.hostname.endsWith('.mausbot.page') &&
     (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
   ) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let swRefreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || swRefreshing) return;
+      swRefreshing = true;
+      window.location.reload();
+    });
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
     });
   }
 

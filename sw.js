@@ -1,5 +1,5 @@
-/* Rumah Kita v2 — Service Worker (PWA Offline Shell + Network Pass-Through for Apps Script) */
-const CACHE_VERSION = 'rumah-kita-v2.0.4';
+/* Rumah Kita v2 — Service Worker (PWA Offline Shell + Network-First Code Updates + Network Pass-Through for Apps Script) */
+const CACHE_VERSION = 'rumah-kita-v2.0.5';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -65,8 +65,40 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Untuk aset aplikasi (same-origin): stale-while-revalidate supaya cepat & sentiasa segar
+  // Untuk aset aplikasi (same-origin):
+  // - Navigasi / HTML / CSS / JS: network-first dengan fallback cache supaya iOS PWA segera terima UI baharu
+  // - Imej, ikon & manifest: cache-first + stale-while-revalidate supaya pantas
   if (url.origin === self.location.origin) {
+    const isCodeOrDoc =
+      req.mode === 'navigate' ||
+      req.destination === 'document' ||
+      req.destination === 'script' ||
+      req.destination === 'style' ||
+      /\.(?:html|css|js)(?:\?|$)/i.test(url.pathname) ||
+      url.pathname.endsWith('/');
+
+    if (isCodeOrDoc) {
+      event.respondWith(
+        caches.open(CACHE_VERSION).then(async (cache) => {
+          try {
+            const netRes = await fetch(req);
+            if (netRes && netRes.ok) {
+              cache.put(req, netRes.clone());
+            }
+            return netRes;
+          } catch {
+            const cached = await cache.match(req);
+            if (cached) return cached;
+            if (req.mode === 'navigate' || req.destination === 'document') {
+              return caches.match('./index.html');
+            }
+            return new Response('', { status: 503, statusText: 'Offline' });
+          }
+        })
+      );
+      return;
+    }
+
     event.respondWith(
       caches.open(CACHE_VERSION).then(async (cache) => {
         const cached = await cache.match(req);

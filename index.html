@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#181322" />
   <meta name="description" content="Rumah Kita — Pengurusan rumah tangga pasangan dengan Smart Sync Google Sheets, Google Drive & Telegram Bot." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rumah Kita" />
   <link rel="manifest" href="./manifest.json" />
@@ -19,6 +20,11 @@
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/app.css" />
   <link rel="stylesheet" href="./css/production.css" />
+  <script>
+    if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+      document.documentElement.classList.add('is-standalone');
+    }
+  </script>
 </head>
 <body>
   <div class="stage">
@@ -204,7 +210,7 @@
                 <div class="cal-event-copy">
                   <div class="cal-date-label" id="calDateLabel">Coming Up</div>
                   <div class="cal-event-title" id="calEventTitle">Nothing else coming up.</div>
-                  <div class="cal-event-time" id="calEventTime">Tap tarikh atau buka Calendar ›</div>
+                  <div class="cal-event-time" id="calEventTime">Add a plan or mark shifts</div>
                 </div>
                 <button class="text-link-btn" id="btnOpenOurCalendar" style="color:#D0C6E6;font-size:13px;">
                   Calendar <span style="font-size:15px;line-height:1;">›</span>
