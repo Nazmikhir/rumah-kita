@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#3A2D58"/>
+      <stop offset="58%" stop-color="#231B36"/>
+      <stop offset="100%" stop-color="#181322"/>
+    </radialGradient>
+    <linearGradient id="petalLeft" x1="12" y1="14" x2="34" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D8C8F6"/>
+      <stop offset="100%" stop-color="#A890DF"/>
+    </linearGradient>
+    <linearGradient id="petalRight" x1="52" y1="14" x2="30" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBE6CC"/>
+      <stop offset="100%" stop-color="#EBC396"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bgGlow)"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="14.75" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+  <g transform="translate(8,8) scale(1.714)">
+    <path d="M13.6 21.8C9.2 21.1 5.8 17.5 5.4 12.6C5.2 10.2 5.9 8.1 7.1 6.7C10.8 7.6 13.7 10.8 14.3 15.1C14.6 17.4 14.3 19.7 13.6 21.8Z" fill="url(#petalLeft)"/>
+    <path d="M14.4 21.8C18.8 21.1 22.2 17.5 22.6 12.6C22.8 10.2 22.1 8.1 20.9 6.7C17.2 7.6 14.3 10.8 13.7 15.1C13.4 17.4 13.7 19.7 14.4 21.8Z" fill="url(#petalRight)"/>
+  </g>
+</svg>

@@ -1,0 +1,593 @@
+/* ==========================================================================
+   Rumah Kita v2 — Production UI Components (Twilight Plum Native Harmony)
+   Lock/Connect Gate · Sync Status Pill · Settings Connection/Telegram ·
+   Google Drive Attachments & Lightbox
+   ========================================================================== */
+
+/* --- 1. Subtle Sync Status Pill in Top Bar --- */
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  margin-left: 8px;
+  margin-right: auto;
+  border-radius: 9999px;
+  background: rgba(24, 19, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  max-width: 158px;
+  position: relative;
+  transition: transform 0.15s var(--ease-out), border-color 0.2s, color 0.2s;
+}
+.sync-pill::after {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+.sync-pill:active { transform: scale(0.96); }
+.sync-pill-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent-lavender);
+}
+.sync-pill.state-synced .sync-dot { background: #97C9A5; box-shadow: 0 0 8px rgba(151, 201, 165, 0.55); }
+.sync-pill.state-synced { color: #E4F5E8; border-color: rgba(151, 201, 165, 0.28); }
+.sync-pill.state-syncing .sync-dot {
+  background: #D8C8F6;
+  animation: rkPulse 1s ease-in-out infinite;
+}
+.sync-pill.state-offline .sync-dot { background: #F4CFA0; }
+.sync-pill.state-offline { color: #F9E3C6; border-color: rgba(244, 207, 160, 0.30); }
+.sync-pill.state-error .sync-dot { background: #F2A0B2; }
+.sync-pill.state-error { color: #FAD0DA; border-color: rgba(242, 160, 178, 0.34); }
+.sync-pill.state-demo .sync-dot { background: #93B8F0; }
+
+@keyframes rkPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+/* --- 2. Lock / Connect Gate Overlay (Twilight Plum Night House) --- */
+.connect-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  background: var(--bg-base);
+  -webkit-overflow-scrolling: touch;
+}
+.connect-gate::-webkit-scrollbar { display: none; }
+.connect-gate.open { display: flex; }
+
+.gate-hero-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 300px;
+  background-image: url('../assets/hero-night-house.webp');
+  background-size: cover;
+  background-position: center 22%;
+  opacity: 0.92;
+  pointer-events: none;
+}
+.gate-hero-fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 320px;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 19, 34, 0.30) 0%,
+    rgba(24, 19, 34, 0.72) 60%,
+    var(--bg-base) 100%
+  );
+  pointer-events: none;
+}
+
+.gate-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: calc(32px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  gap: 14px;
+}
+
+.gate-brand {
+  text-align: center;
+  margin-top: auto;
+  padding-top: 42px;
+}
+.gate-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 19px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(45, 37, 64, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px rgba(10, 6, 20, 0.45);
+}
+.gate-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-lavender);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.gate-title {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+.gate-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  max-width: 300px;
+  margin: 6px auto 0;
+}
+
+.gate-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 16px 40px rgba(10, 6, 20, 0.42);
+}
+
+.gate-setup-banner {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: rgba(151, 201, 165, 0.14);
+  border: 1px solid rgba(151, 201, 165, 0.36);
+  color: #DDF3E3;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.gate-setup-banner.show { display: flex; }
+
+.gate-error {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(242, 160, 178, 0.14);
+  border: 1px solid rgba(242, 160, 178, 0.34);
+  color: #FAD0DA;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.gate-error.show { display: block; }
+
+.gate-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 12px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+.gate-divider::before,
+.gate-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+.gate-demo-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 9999px;
+  border: 1px solid rgba(216, 200, 246, 0.22);
+  background: var(--accent-plum-btn);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.14s var(--ease-out), background 0.2s;
+}
+.gate-demo-btn:active { transform: scale(0.98); }
+
+.gate-privacy-note {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  padding: 0 8px;
+  margin-bottom: auto;
+}
+
+/* Input with reveal toggle */
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-wrap .dark-input {
+  width: 100%;
+  padding-right: 48px;
+}
+.input-eye-btn {
+  position: absolute;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* --- 3. Settings Connection & Telegram Cards --- */
+.conn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: rgba(147, 184, 240, 0.15);
+  color: #93B8F0;
+  border: 1px solid rgba(147, 184, 240, 0.35);
+}
+.conn-badge.connected {
+  background: rgba(151, 201, 165, 0.16);
+  color: #97C9A5;
+  border-color: rgba(151, 201, 165, 0.40);
+}
+.conn-badge.offline {
+  background: rgba(244, 207, 160, 0.16);
+  color: #F4CFA0;
+  border-color: rgba(244, 207, 160, 0.38);
+}
+
+.action-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.action-btn-grid .soft-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(71, 59, 98, 0.56);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.14s var(--ease-out), background 0.2s;
+}
+.action-btn-grid .soft-btn:active { transform: scale(0.97); }
+.action-btn-grid .soft-btn.primary {
+  background: linear-gradient(180deg, var(--accent-lavender-hi), var(--accent-lavender-lo));
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.action-btn-grid .soft-btn.wide { grid-column: 1 / -1; }
+
+.conn-meta-line {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* --- 4. Attachment Picker (Sheets) & Attachment Chips (Rows) --- */
+.attach-field {
+  margin-top: 12px;
+}
+.attach-drop-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(216, 200, 246, 0.32);
+  background: rgba(34, 27, 50, 0.65);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: border-color 0.2s, color 0.2s;
+}
+.attach-drop-btn:hover {
+  border-color: var(--accent-lavender);
+  color: var(--text-primary);
+}
+.attach-preview-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(216, 200, 246, 0.10);
+  border: 1px solid rgba(216, 200, 246, 0.25);
+}
+.attach-preview-bar.show { display: flex; }
+.attach-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: rgba(45, 37, 64, 0.9);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 18px;
+}
+.attach-preview-info {
+  flex: 1;
+  min-width: 0;
+}
+.attach-preview-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.attach-preview-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.attach-clear-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: rgba(24, 19, 34, 0.65);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  position: relative;
+}
+.attach-clear-btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+/* Inline chip on Money / Bills / Vehicles rows */
+.att-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  border: 1px solid rgba(216, 200, 246, 0.30);
+  background: rgba(216, 200, 246, 0.12);
+  color: var(--accent-lavender);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+}
+.att-chip-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+.att-chip-btn.add-ghost {
+  background: transparent;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-muted);
+}
+
+/* --- 5. Attachment Lightbox Modal --- */
+.lightbox-stage {
+  margin-top: 10px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(15, 11, 24, 0.9);
+  border: 1px solid var(--border-subtle);
+  min-height: 180px;
+  max-height: 52dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.lightbox-stage img {
+  max-width: 100%;
+  max-height: 52dvh;
+  object-fit: contain;
+  display: block;
+}
+.lightbox-pdf-card {
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lightbox-pdf-icon {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+.lightbox-meta {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lightbox-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.lightbox-actions .soft-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--accent-plum-btn);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.lightbox-actions .soft-btn.primary {
+  background: linear-gradient(180deg, var(--accent-lavender-hi), var(--accent-lavender-lo));
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.lightbox-actions .soft-btn.danger {
+  background: rgba(242, 160, 178, 0.14);
+  color: #F2A0B2;
+  border-color: rgba(242, 160, 178, 0.34);
+  flex: 0 0 auto;
+}
+
+/* --- 6. Organise Row Actions, Remove Button & Auto-Clean Meta --- */
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.money-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.money-amount-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.icon-remove-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(34, 27, 52, 0.68);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.16s var(--ease-out), border-color 0.16s, color 0.16s, transform 0.12s var(--ease-out);
+}
+.icon-remove-btn::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+.icon-remove-btn:hover,
+.icon-remove-btn:focus-visible {
+  background: rgba(242, 160, 178, 0.16);
+  border-color: rgba(242, 160, 178, 0.42);
+  color: #F2A0B2;
+  outline: none;
+}
+.icon-remove-btn:active {
+  transform: scale(0.92);
+  background: rgba(242, 160, 178, 0.24);
+  color: #F2A0B2;
+}
+
+.auto-clean-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ensure zero horizontal overflow at 360px */
+@media (max-width: 380px) {
+  .sync-pill { max-width: 126px; padding: 0 9px; font-size: 10.5px; }
+  .gate-title { font-size: 26px; }
+  .list-row { gap: 8px; }
+  .row-actions { gap: 5px; }
+  .stepper { gap: 4px; }
+  .step-btn { width: 30px; height: 30px; font-size: 15px; }
+  .step-val { min-width: 18px; font-size: 13px; }
+  .status-chip-btn { padding: 5px 9px; font-size: 11px; }
+  .money-amount-val { font-size: 13px; }
+}

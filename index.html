@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#181322" />
+  <meta name="description" content="Rumah Kita — Pengurusan rumah tangga pasangan dengan Smart Sync Google Sheets, Google Drive & Telegram Bot." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rumah Kita" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <title>Rumah Kita — Twilight Plum Home Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+  <link rel="stylesheet" href="./css/production.css" />
+</head>
+<body>
+  <div class="stage">
+    <main class="phone-shell" aria-label="Rumah Kita Twilight Plum PWA">
+
+      <!-- Toast -->
+      <div id="toast" class="toast" role="status" aria-live="polite">
+        <span id="toastText">Disimpan</span>
+        <button id="toastUndoBtn" class="toast-undo" style="display:none;">Undo</button>
+      </div>
+
+      <!-- Hidden quick-attach file input for existing records -->
+      <input type="file" id="quickAttachFileInput" accept="image/*,application/pdf" style="display:none;" />
+
+      <!-- ==================== LOCK / CONNECT GATE (TWILIGHT PLUM NIGHT HOUSE) ==================== -->
+      <div id="connectGate" class="connect-gate" role="dialog" aria-modal="true" aria-label="Sambung ke Rumah Kita" aria-hidden="true" inert>
+        <div class="gate-hero-bg" aria-hidden="true"></div>
+        <div class="gate-hero-fade" aria-hidden="true"></div>
+        <div class="gate-inner">
+          <div class="gate-brand">
+            <div class="gate-logo" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M13.6 21.8C9.2 21.1 5.8 17.5 5.4 12.6C5.2 10.2 5.9 8.1 7.1 6.7C10.8 7.6 13.7 10.8 14.3 15.1C14.6 17.4 14.3 19.7 13.6 21.8Z" fill="#B9A6E6"/>
+                <path d="M14.4 21.8C18.8 21.1 22.2 17.5 22.6 12.6C22.8 10.2 22.1 8.1 20.9 6.7C17.2 7.6 14.3 10.8 13.7 15.1C13.4 17.4 13.7 19.7 14.4 21.8Z" fill="#F5DBC0"/>
+              </svg>
+            </div>
+            <div class="gate-eyebrow">RUMAH KITA · SMART SYNC</div>
+            <h1 class="gate-title">Selamat Pulang</h1>
+            <p class="gate-subtitle">Sambungkan Google Sheets &amp; Drive peribadi anda dengan PIN rahsia, atau uji terus dalam Mod Demo.</p>
+          </div>
+
+          <div class="gate-card">
+            <div id="gateSetupBanner" class="gate-setup-banner">
+              <span>🔗</span>
+              <span>Setup Link pasangan dikesan — butiran telah diisikan secara automatik.</span>
+            </div>
+
+            <label class="form-label" for="gateUrlInput" style="margin-top:0;">URL Google Apps Script Web App</label>
+            <input type="url" class="dark-input" id="gateUrlInput" style="width:100%;" placeholder="https://script.google.com/.../exec" autocomplete="off" />
+
+            <label class="form-label" for="gatePinInput">PIN Rahsia Pasangan</label>
+            <div class="input-wrap">
+              <input type="password" class="dark-input" id="gatePinInput" placeholder="Masukkan PIN anda" autocomplete="off" />
+              <button type="button" class="input-eye-btn" id="btnToggleGatePin" aria-label="Tunjuk atau sorok PIN">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+
+            <div id="gateError" class="gate-error" role="alert"></div>
+
+            <button type="button" class="primary-cta" id="btnGateConnect">Sambung &amp; Buka Rumah Kita</button>
+
+            <div class="gate-divider">atau uji tanpa setup dahulu</div>
+
+            <button type="button" class="gate-demo-btn" id="btnGateDemo">
+              <span>✨</span>
+              <span>Cuba Mod Demo</span>
+            </button>
+          </div>
+
+          <p class="gate-privacy-note">
+            🔒 Sifar data peribadi disimpan di GitHub. URL &amp; PIN disimpan setempat di peranti ini sahaja.
+          </p>
+        </div>
+      </div>
+
+      <!-- Signed-out Picker Cover (when Sign out clicked) -->
+      <div id="signedOutCover" class="signedout-cover" aria-hidden="true" inert>
+        <div class="logo-squircle" style="width:56px;height:56px;border-radius:18px;margin-bottom:16px;pointer-events:none;">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M13.6 21.8C9.2 21.1 5.8 17.5 5.4 12.6C5.2 10.2 5.9 8.1 7.1 6.7C10.8 7.6 13.7 10.8 14.3 15.1C14.6 17.4 14.3 19.7 13.6 21.8Z" fill="#B9A6E6"/>
+            <path d="M14.4 21.8C18.8 21.1 22.2 17.5 22.6 12.6C22.8 10.2 22.1 8.1 20.9 6.7C17.2 7.6 14.3 10.8 13.7 15.1C13.4 17.4 13.7 19.7 14.4 21.8Z" fill="#F5DBC0"/>
+          </svg>
+        </div>
+        <h2 class="subpage-title" style="font-size:26px;">Rumah Kita</h2>
+        <p style="font-size:13.5px;color:var(--text-secondary);margin:8px 0 22px;max-width:260px;">Pilih siapa yang menggunakan penjejak pada peranti ini untuk teruskan.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;">
+          <button class="card couple-mini-card" id="btnSignInWifey" style="flex-direction:column;padding:18px 12px;border-color:var(--partner-wifey-border);">
+            <img src="./assets/avatar-wifey.webp" alt="Wifey" style="width:58px;height:58px;" />
+            <div class="couple-mini-name" id="soWifeyName">Wifey</div>
+            <div class="couple-mini-sub" style="color:var(--partner-wifey);">I'm Wifey</div>
+          </button>
+          <button class="card couple-mini-card" id="btnSignInHusband" style="flex-direction:column;padding:18px 12px;border-color:var(--partner-husband-border);">
+            <img src="./assets/avatar-husband.webp" alt="Husband" style="width:58px;height:58px;" />
+            <div class="couple-mini-name" id="soHusbandName">Husband</div>
+            <div class="couple-mini-sub" style="color:var(--partner-husband);">I'm Husband</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable App Content -->
+      <div class="screen-scroll" id="screenScroll">
+
+        <!-- ==================== TAB 1: HOME (5 CARDS TWILIGHT PLUM 1:1) ==================== -->
+        <section id="tab-home" class="tab-view active" aria-label="Home">
+          <div class="hero-bg" aria-hidden="true"></div>
+          <div class="hero-fade" aria-hidden="true"></div>
+
+          <header class="hero-wrap">
+            <div class="top-bar">
+              <!-- Left Squircle Logo (2 overlapping petals) -->
+              <button class="logo-squircle" id="btnAtmosphere" title="Tukar suasana malam" aria-label="Tukar suasana malam">
+                <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <path d="M13.6 21.8C9.2 21.1 5.8 17.5 5.4 12.6C5.2 10.2 5.9 8.1 7.1 6.7C10.8 7.6 13.7 10.8 14.3 15.1C14.6 17.4 14.3 19.7 13.6 21.8Z" fill="#B9A6E6"/>
+                  <path d="M14.4 21.8C18.8 21.1 22.2 17.5 22.6 12.6C22.8 10.2 22.1 8.1 20.9 6.7C17.2 7.6 14.3 10.8 13.7 15.1C13.4 17.4 13.7 19.7 14.4 21.8Z" fill="#F5DBC0"/>
+                </svg>
+              </button>
+
+              <!-- Subtle Sync Status Indicator -->
+              <button type="button" class="sync-pill state-demo" id="syncStatusPill" aria-label="Status penyegerakan">
+                <span class="sync-dot" aria-hidden="true"></span>
+                <span class="sync-pill-text" id="syncPillText">Mod Demo</span>
+              </button>
+
+              <div class="top-actions">
+                <button class="icon-circle-btn" id="btnOpenSearch" aria-label="Carian pantas">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7.2"></circle>
+                    <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                  </svg>
+                </button>
+                <button class="profile-avatar-btn" id="btnSwitchUserTop" aria-label="Who's using the tracker?">
+                  <img id="topAvatarImg" src="./assets/avatar-wifey.webp" alt="Active Partner Avatar" />
+                  <span class="avatar-partner-dot" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-greeting">
+              <div class="hero-live-time" id="heroLiveTime" aria-label="Masa semasa">
+                <span class="live-time-hm" id="heroTimeHM">--:--</span><span class="live-time-sec" id="heroTimeSec">:00</span><span class="live-time-ampm" id="heroTimeAmPm">PM</span>
+              </div>
+              <div class="hero-date-eyebrow"><span class="p-dot"></span><span id="heroEyebrowText">TUE 15 DEC · RUMAH KITA</span></div>
+              <div class="greeting-sub" id="greetingTime">Selamat petang,</div>
+              <h1 class="greeting-name" id="greetingUserName">Wifey</h1>
+            </div>
+          </header>
+
+          <!-- 5 Home Cards (Exact Twilight Plum Rhythm) -->
+          <div class="cards-stack">
+
+            <!-- CARD 1: Next Up & This Month (RM) -->
+            <article class="card nextup-card" aria-label="Next Up and This Month">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5" stroke="#D8C8F6" stroke-width="1.7" fill="rgba(216,200,246,0.14)"/>
+                    <path d="M12 7.5V12L15 13.8" stroke="#D8C8F6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <h2 class="card-title">Next Up</h2>
+                </div>
+                <button class="partner-pill" id="btnNextUpPartnerPill" aria-label="Tukar pengguna aktif">Wifey</button>
+              </div>
+
+              <div class="nextup-row">
+                <div class="nextup-info">
+                  <div class="nextup-title" id="homeNextUpTitle">All clear</div>
+                  <div class="nextup-sub" id="homeNextUpSub">Nothing coming up. Add a plan in Calendar or a task in Lists.</div>
+                </div>
+                <button class="pill-btn btn-primary-pill" id="btnQuickPlan">+ Plan</button>
+              </div>
+
+              <div class="money-row">
+                <button class="money-strip-btn" id="btnJumpMoney">
+                  <div class="money-strip-title">This Month ›</div>
+                  <div class="money-strip-nums" id="homeThisMonthSummary">In <strong>RM 0</strong> · Out <strong>RM 0</strong> · Bal <strong>RM 0</strong></div>
+                </button>
+                <button class="pill-btn btn-secondary-pill" id="btnQuickMoney">+ Money</button>
+              </div>
+            </article>
+
+            <!-- CARD 2: Coming Up & 7-Day Couple Roster Strip -->
+            <article class="card calendar-card" aria-label="Coming Up and 7-Day Roster">
+              <div class="cal-top">
+                <div class="cal-icon-ring" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <rect x="3.5" y="4.8" width="17" height="15.7" rx="3" fill="rgba(216,200,246,0.22)" stroke="#CFC0F0" stroke-width="1.6"/>
+                    <path d="M3.5 9.5H20.5" stroke="#CFC0F0" stroke-width="1.5"/>
+                    <line x1="8" y1="2.8" x2="8" y2="6.2" stroke="#CFC0F0" stroke-width="1.7" stroke-linecap="round"/>
+                    <line x1="16" y1="2.8" x2="16" y2="6.2" stroke="#CFC0F0" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="cal-event-copy">
+                  <div class="cal-date-label" id="calDateLabel">Coming Up</div>
+                  <div class="cal-event-title" id="calEventTitle">Nothing else coming up.</div>
+                  <div class="cal-event-time" id="calEventTime">Tap tarikh atau buka Calendar ›</div>
+                </div>
+                <button class="text-link-btn" id="btnOpenOurCalendar" style="color:#D0C6E6;font-size:13px;">
+                  Calendar <span style="font-size:15px;line-height:1;">›</span>
+                </button>
+              </div>
+
+              <div class="week-strip" id="weekStrip" role="tablist" aria-label="Weekly couple schedule"></div>
+            </article>
+
+            <!-- CARD 3: 3-Column Lists Counters (Groceries / Tasks / Goals) -->
+            <section class="card counters-card" aria-label="Lists counters">
+              <button class="counter-col" data-org-jump="lists" data-focus-block="groceries">
+                <div class="counter-top">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 10h14l-1.5 9.2a1.6 1.6 0 0 1-1.6 1.3H8.1a1.6 1.6 0 0 1-1.6-1.3L5 10Z"></path>
+                    <path d="M8.5 10 11 4.5M15.5 10 13 4.5"></path>
+                  </svg>
+                  <span class="counter-num" id="countGroceries">0</span>
+                </div>
+                <span class="counter-label">groceries</span>
+              </button>
+
+              <button class="counter-col" data-org-jump="lists" data-focus-block="tasks">
+                <div class="counter-top">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="4" width="12" height="17" rx="2.2"></rect>
+                    <path d="M9.5 4V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"></path>
+                    <line x1="9" y1="10" x2="15" y2="10"></line>
+                    <line x1="9" y1="14" x2="13.5" y2="14"></line>
+                  </svg>
+                  <span class="counter-num" id="countTasks">0</span>
+                </div>
+                <span class="counter-label">tasks</span>
+              </button>
+
+              <button class="counter-col" data-org-jump="lists" data-focus-block="goals">
+                <div class="counter-top">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5"></circle>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+                  </svg>
+                  <span class="counter-num" id="countGoals">0</span>
+                </div>
+                <span class="counter-label">goals</span>
+              </button>
+            </section>
+
+            <!-- CARD 4: Our family (Couple 3D Avatars + Status/Goal Bubble + Cream Bunny) -->
+            <article class="card family-card" aria-label="Our family">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="9" cy="8.5" r="3.1" fill="#E08CB5"/>
+                    <path d="M3.5 18.2C3.5 15.2 6 13.4 9 13.4C12 13.4 14.5 15.2 14.5 18.2" fill="#E08CB5"/>
+                    <circle cx="16.2" cy="9.6" r="2.5" fill="#C979A6"/>
+                    <path d="M13.5 18.2C13.7 15.8 15.3 14.3 17.4 14.3C19.3 14.3 20.8 15.8 21 18.2" fill="#C979A6"/>
+                  </svg>
+                  <h2 class="card-title">Our family</h2>
+                </div>
+                <button class="text-link-btn" data-switch-tab="family">See all</button>
+              </div>
+
+              <div class="family-body">
+                <svg class="botanical-sprig" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M10 60C16 47 27 32 42 18" stroke="#7A8669" stroke-width="1.6" stroke-linecap="round"/>
+                  <ellipse cx="22" cy="40" rx="4.2" ry="9" transform="rotate(-38 22 40)" fill="#8E9E7B" fill-opacity="0.72"/>
+                  <ellipse cx="32" cy="31" rx="3.8" ry="8.5" transform="rotate(-48 32 31)" fill="#9CAF88" fill-opacity="0.68"/>
+                  <ellipse cx="29" cy="44" rx="3.6" ry="8" transform="rotate(16 29 44)" fill="#788867" fill-opacity="0.68"/>
+                  <ellipse cx="40" cy="23" rx="3.4" ry="7.2" transform="rotate(-30 40 23)" fill="#A4B891" fill-opacity="0.65"/>
+                </svg>
+
+                <div class="avatar-stack">
+                  <button class="fam-avatar" id="btnFamAvatarWifey" title="Wifey">
+                    <img src="./assets/avatar-wifey.webp" alt="Wifey" />
+                  </button>
+                  <button class="fam-avatar husband" id="btnFamAvatarHusband" title="Husband">
+                    <img src="./assets/avatar-husband.webp" alt="Husband" />
+                  </button>
+                </div>
+
+                <div class="milestone-bubble" data-switch-tab="family" role="button" tabindex="0">
+                  <p class="milestone-text" id="homeFamilyStatus">Wifey &amp; Husband · Rumah Kita ✨</p>
+                </div>
+
+                <img src="./assets/mascot-bunny.webp" alt="Maskot Arnab Rumah Kita" class="bunny-mascot" id="bunnyMascot" />
+              </div>
+            </article>
+
+            <!-- CARD 5: Daily Tasks & Goals Preview -->
+            <article class="card todo-card" aria-label="Daily Tasks and Goals Preview">
+              <div class="card-header" style="margin-bottom:4px;">
+                <div class="card-title-group">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="4.5" fill="rgba(216,200,246,0.16)" stroke="#D8C8F6" stroke-width="1.6"/>
+                    <path d="M8.5 12.2L11 14.6L15.8 9.6" stroke="#D8C8F6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <h2 class="card-title">Daily Tasks &amp; Goals</h2>
+                </div>
+                <button class="text-link-btn" data-org-jump="lists">See all</button>
+              </div>
+              <div class="todo-list" id="homeTasksPreview"></div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: FAMILY & OUR CALENDAR ==================== -->
+        <section id="tab-family" class="tab-view" aria-label="Family and Our Calendar">
+          <div class="subpage-header">
+            <div>
+              <div class="subpage-eyebrow">RUMAH KITA · PASANGAN</div>
+              <h1 class="subpage-title">Our Calendar</h1>
+            </div>
+            <button class="pill-btn btn-secondary-pill" id="btnSwitchUserFamily" style="height:36px;min-width:auto;padding:0 13px;font-size:12px;">Switch User</button>
+          </div>
+
+          <div class="sub-content">
+            <!-- Couple Cards -->
+            <div class="couple-strip">
+              <div class="card couple-mini-card" id="famCardWifey" data-quick-who="wifey">
+                <img src="./assets/avatar-wifey.webp" alt="Wifey" style="border:2px solid var(--partner-wifey-border);" />
+                <div style="min-width:0;">
+                  <div class="couple-mini-name" id="famWifeyName">Wifey</div>
+                  <div class="couple-mini-sub" style="color:var(--partner-wifey);">Pastel Blue</div>
+                </div>
+              </div>
+              <div class="card couple-mini-card" id="famCardHusband" data-quick-who="husband">
+                <img src="./assets/avatar-husband.webp" alt="Husband" style="border:2px solid var(--partner-husband-border);" />
+                <div style="min-width:0;">
+                  <div class="couple-mini-name" id="famHusbandName">Husband</div>
+                  <div class="couple-mini-sub" style="color:var(--partner-husband);">Sage Green</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Full Our Calendar Card -->
+            <article class="card" style="padding:17px 15px 16px;">
+              <div class="month-nav">
+                <button class="month-arrow" id="btnPrevMonth" aria-label="Bulan sebelum">‹</button>
+                <div class="month-title" id="calMonthTitle">December 2026</div>
+                <button class="month-arrow" id="btnNextMonth" aria-label="Bulan seterusnya">›</button>
+              </div>
+
+              <p style="font-size:12px;color:var(--text-secondary);line-height:1.4;" id="quickMarkHint">
+                Tap a day to add a plan. Pick a quick mark, then tap days to mark them for <strong style="color:var(--partner-active);">Wifey</strong>.
+              </p>
+
+              <!-- 4 Quick Mark Segments: Off | Work | Day off | Vacation -->
+              <div class="quick-mark-bar" id="quickMarkBar">
+                <button class="qm-btn active" data-qm="off">Off</button>
+                <button class="qm-btn" data-qm="work">Work</button>
+                <button class="qm-btn" data-qm="dayoff">Day off</button>
+                <button class="qm-btn" data-qm="vacation">Vacation</button>
+              </div>
+
+              <!-- Legend -->
+              <div class="cal-legend">
+                <span class="legend-item"><span class="legend-pill" style="background:var(--partner-wifey);"></span><span id="legWifey">Wifey working</span></span>
+                <span class="legend-item"><span class="legend-pill" style="background:var(--partner-husband);"></span><span id="legHusband">Husband working</span></span>
+                <span style="font-size:11px;color:var(--text-muted);width:100%;">Chips: day off · ✈️ vacation · • plans</span>
+              </div>
+
+              <!-- Calendar Grid -->
+              <div class="month-grid-head">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div class="month-grid" id="monthGrid"></div>
+
+              <!-- Monthly Summary -->
+              <div class="cal-summary-list" id="calMonthlySummary"></div>
+            </article>
+
+            <!-- Plans List for Current Month -->
+            <article class="card" style="padding:17px;">
+              <div class="card-header" style="margin-bottom:6px;">
+                <h2 class="card-title">Pelan Bulan Ini</h2>
+                <button class="text-link-btn" id="btnAddPlanFromCal">+ Tambah Pelan</button>
+              </div>
+              <div id="familyPlansList"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: ORGANISE (LISTS / MONEY / BILLS / VEHICLES) ==================== -->
+        <section id="tab-organise" class="tab-view" aria-label="Organise">
+          <div class="subpage-header">
+            <div>
+              <div class="subpage-eyebrow">URUSAN RUMAH KITA</div>
+              <h1 class="subpage-title">Organise</h1>
+            </div>
+          </div>
+
+          <div class="sub-content">
+            <!-- 4 Sub-Tab Pills -->
+            <div class="segment-bar-4" id="orgSubTabs" role="tablist">
+              <button class="seg-btn active" data-org-tab="lists" role="tab" aria-selected="true">Lists</button>
+              <button class="seg-btn" data-org-tab="money" role="tab" aria-selected="false">Money</button>
+              <button class="seg-btn" data-org-tab="bills" role="tab" aria-selected="false">Bills</button>
+              <button class="seg-btn" data-org-tab="vehicles" role="tab" aria-selected="false">Vehicles</button>
+            </div>
+
+            <!-- SUB-TAB 1: LISTS -->
+            <div id="org-pane-lists" class="org-pane active">
+              <article class="card mod-card" id="blockGroceries" style="border-color:rgba(216,200,246,0.22);">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">🛒 Groceries</h2>
+                    <p class="mod-sub" id="groceriesSub">Auto-sync daripada Home stock apabila kuantiti ≤ minimum.</p>
+                  </div>
+                  <span class="partner-pill both" id="groceriesCountBadge">0 items</span>
+                </div>
+                <div id="groceriesListEl" style="margin-top:8px;"></div>
+              </article>
+
+              <article class="card mod-card" id="blockTasks">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Daily tasks</h2>
+                    <p class="mod-sub">Chores and to-dos for either of you.</p>
+                  </div>
+                  <button class="pill-btn btn-secondary-pill" id="btnAddDailyTask" style="height:36px;min-width:auto;padding:0 13px;font-size:12.5px;">+ Add</button>
+                </div>
+                <div id="dailyTasksListEl" style="margin-top:8px;"></div>
+              </article>
+
+              <article class="card mod-card" id="blockStock">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Home stock</h2>
+                    <p class="mod-sub">At or below the minimum = goes on the grocery list.</p>
+                  </div>
+                  <button class="pill-btn btn-secondary-pill" id="btnAddHomeStock" style="height:36px;min-width:auto;padding:0 13px;font-size:12.5px;">+ Add</button>
+                </div>
+                <div id="homeStockListEl" style="margin-top:8px;"></div>
+              </article>
+
+              <article class="card mod-card" id="blockGoals">
+                <h2 class="card-title">Goals</h2>
+                <p class="mod-sub">Tick a goal when it's done; it moves to the bottom.</p>
+
+                <form id="inlineGoalForm" style="margin-top:12px;">
+                  <div style="display:flex;gap:8px;">
+                    <input type="text" class="dark-input" id="goalTitleInput" style="flex:1;" placeholder="Add a goal, e.g. Save RM 5,000" autocomplete="off" />
+                    <button type="submit" class="pill-btn btn-primary-pill" style="height:44px;min-width:68px;padding:0 16px;">Add</button>
+                  </div>
+                  <select class="dark-input" id="goalOwnerSelect" style="width:100%;margin-top:8px;" aria-label="Goal owner"></select>
+                </form>
+
+                <div id="goalsListEl" style="margin-top:10px;"></div>
+              </article>
+            </div>
+
+            <!-- SUB-TAB 2: MONEY -->
+            <div id="org-pane-money" class="org-pane">
+              <article class="card mod-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">This Month</h2>
+                    <p class="mod-sub">Ringkasan kewangan pasangan dalam RM</p>
+                  </div>
+                  <button class="pill-btn btn-primary-pill" id="btnOpenMoneySheetOrg" style="height:36px;min-width:auto;padding:0 14px;font-size:12.5px;">+ Rekod</button>
+                </div>
+                <div class="money-hero-grid">
+                  <div class="money-metric">
+                    <div class="money-metric-lbl">Money in</div>
+                    <div class="money-metric-val" id="moneyInVal" style="color:var(--partner-husband);">RM 0</div>
+                  </div>
+                  <div class="money-metric">
+                    <div class="money-metric-lbl">Going out</div>
+                    <div class="money-metric-val" id="moneyOutVal" style="color:var(--accent-warm);">RM 0</div>
+                  </div>
+                  <div class="money-metric wide">
+                    <div class="money-metric-lbl">Balance</div>
+                    <div class="money-metric-val" id="moneyBalVal" style="font-size:24px;">RM 0</div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card mod-card">
+                <h2 class="card-title" style="margin-bottom:6px;">Transaksi Terkini</h2>
+                <div id="moneyLedgerEl"></div>
+              </article>
+            </div>
+
+            <!-- SUB-TAB 3: BILLS -->
+            <div id="org-pane-bills" class="org-pane">
+              <article class="card mod-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Bil Berkala Rumah</h2>
+                    <p class="mod-sub" id="billsSummarySub">Bil belum bayar akan muncul di Next Up.</p>
+                  </div>
+                  <button class="pill-btn btn-primary-pill" id="btnOpenBillSheet" style="height:36px;min-width:auto;padding:0 14px;font-size:12.5px;">+ Bill</button>
+                </div>
+                <div id="billsListEl" style="margin-top:8px;"></div>
+              </article>
+            </div>
+
+            <!-- SUB-TAB 4: VEHICLES -->
+            <div id="org-pane-vehicles" class="org-pane">
+              <article class="card mod-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Kenderaan Keluarga</h2>
+                    <p class="mod-sub">Servis berkala, roadtax &amp; insurans — peringatan suap ke Next Up.</p>
+                  </div>
+                  <button class="pill-btn btn-primary-pill" id="btnOpenVehicleSheet" style="height:36px;min-width:auto;padding:0 14px;font-size:12.5px;">+ Kenderaan</button>
+                </div>
+                <div id="vehiclesListEl" style="margin-top:8px;"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: SETTINGS ==================== -->
+        <section id="tab-settings" class="tab-view" aria-label="Settings">
+          <div class="subpage-header">
+            <div>
+              <div class="subpage-eyebrow">TETAPAN RUMAH KITA</div>
+              <h1 class="subpage-title">Settings</h1>
+            </div>
+          </div>
+
+          <div class="sub-content">
+            <!-- Who's using the tracker? -->
+            <article class="card mod-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Who's using the tracker?</h2>
+                  <p class="mod-sub">Tukar ucapan, warna penanda &amp; lalai "who" pada peranti ini.</p>
+                </div>
+                <button class="text-link-btn" id="btnOpenWhoModalFromSettings">Buka Modal ›</button>
+              </div>
+              <div class="chip-group" style="margin-top:12px;">
+                <button class="choice-chip" id="setBtnWifey" data-pick-partner="wifey">I'm Wifey</button>
+                <button class="choice-chip" id="setBtnHusband" data-pick-partner="husband">I'm Husband</button>
+              </div>
+            </article>
+
+            <!-- Sambungan Google Sheets & Drive (Production Smart Sync) -->
+            <article class="card mod-card" id="settingsConnCard">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Google Sheets &amp; Drive</h2>
+                  <p class="mod-sub">Storan milik anda sendiri · Sifar data dalam GitHub.</p>
+                </div>
+                <span class="conn-badge" id="settingsConnBadge">Mod Demo</span>
+              </div>
+
+              <label class="form-label" for="setApiUrlInput">URL Google Apps Script Web App</label>
+              <input type="url" class="dark-input" id="setApiUrlInput" style="width:100%;" placeholder="https://script.google.com/.../exec" autocomplete="off" />
+
+              <label class="form-label" for="setPinInput">PIN Rahsia</label>
+              <div class="input-wrap">
+                <input type="password" class="dark-input" id="setPinInput" placeholder="Masukkan PIN anda" autocomplete="off" />
+                <button type="button" class="input-eye-btn" id="btnToggleSetPin" aria-label="Tunjuk atau sorok PIN">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+
+              <div class="action-btn-grid">
+                <button type="button" class="soft-btn primary" id="btnSaveConn">Simpan &amp; Sambung</button>
+                <button type="button" class="soft-btn" id="btnTestConn">Uji Sambungan</button>
+                <button type="button" class="soft-btn wide" id="btnCopySetupLink">🔗 Salin Setup Link 1-Tap (Untuk Pasangan)</button>
+                <button type="button" class="soft-btn" id="btnSyncNow">↻ Segerak Sekarang</button>
+                <button type="button" class="soft-btn" id="btnOpenConnectGate">🔒 Skrin Kunci</button>
+              </div>
+
+              <p class="conn-meta-line" id="settingsConnMeta">Data disimpan setempat di peranti ini.</p>
+            </article>
+
+            <!-- Notifikasi Telegram Bot -->
+            <article class="card mod-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Notifikasi Telegram Bot</h2>
+                  <p class="mod-sub">Dihantar terus dari Apps Script ke group berdua.</p>
+                </div>
+              </div>
+              <div class="setting-row" style="margin-top:6px;">
+                <div>
+                  <div class="setting-title">Makluman Kemas Kini Pasangan</div>
+                  <div class="setting-sub">Tugasan, groceries, pelan, bil &amp; rekod baharu</div>
+                </div>
+                <div class="toggle-switch on" id="toggleTelegramNotify" role="switch" aria-checked="true" tabindex="0">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">Peringatan Pagi Bil &amp; Kenderaan</div>
+                  <div class="setting-sub">Jadual harian 8:00 AM melalui Apps Script trigger</div>
+                </div>
+                <div class="toggle-switch on" id="toggleDailyReminder" role="switch" aria-checked="true" tabindex="0">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+              <div class="action-btn-grid" style="margin-top:10px;">
+                <button type="button" class="soft-btn wide" id="btnTestTelegram">✈️ Uji Notifikasi Telegram</button>
+              </div>
+            </article>
+
+            <!-- Atmosphere & Night Comfort -->
+            <article class="card mod-card">
+              <h2 class="card-title">Suasana Twilight Plum</h2>
+              <p class="mod-sub">Kekal lembut untuk mata siang &amp; malam.</p>
+              <div class="chip-group" id="themeChips">
+                <button class="choice-chip active" data-theme="twilight">Twilight Plum (1:1)</button>
+                <button class="choice-chip" data-theme="dim">3AM Ultra-Dim</button>
+                <button class="choice-chip" data-theme="dusk">Soft Dusk</button>
+              </div>
+            </article>
+
+            <!-- Auto-padam selesai (Daily Tasks & Goals) -->
+            <article class="card mod-card" id="settingsAutoCleanCard">
+              <h2 class="card-title">Auto-padam selesai (Tasks &amp; Goals)</h2>
+              <p class="mod-sub">Item Daily tasks &amp; Goals yang sudah ditanda selesai akan dibuang automatik selepas tempoh dipilih.</p>
+              <div class="chip-group" id="autoCleanChips" role="radiogroup" aria-label="Tempoh auto-padam selesai">
+                <button type="button" class="choice-chip" data-autoclean="0" role="radio" aria-checked="false">Off</button>
+                <button type="button" class="choice-chip active" data-autoclean="4" role="radio" aria-checked="true">4 hari</button>
+                <button type="button" class="choice-chip" data-autoclean="7" role="radio" aria-checked="false">7 hari</button>
+                <button type="button" class="choice-chip" data-autoclean="30" role="radio" aria-checked="false">30 hari</button>
+              </div>
+            </article>
+
+            <!-- Sync & Empty / Demo Data Switcher -->
+            <article class="card" style="padding:14px 17px;">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">Smart Sync Automatik</div>
+                  <div class="setting-sub" id="syncStatusSub">Aktif antara Wifey &amp; Husband</div>
+                </div>
+                <div class="toggle-switch on" id="toggleSync" role="switch" aria-checked="true" tabindex="0">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">Uji Empty State ("All clear")</div>
+                  <div class="setting-sub">Kosongkan semua data seperti paparan asal</div>
+                </div>
+                <button class="status-chip-btn unpaid" id="btnClearAllData">Kosongkan</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-title">Muat Data Demo Malaysia</div>
+                  <div class="setting-sub">Isi semula contoh stok, tugasan, RM, bil &amp; kalendar</div>
+                </div>
+                <button class="status-chip-btn paid" id="btnLoadDemoData">Muat Demo</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ==================== FLOATING BOTTOM NAV (5 SLOTS KEPT 100%!) ==================== -->
+      <div class="bottom-dock-wrap">
+        <div class="bottom-dock-fade" aria-hidden="true"></div>
+        <nav class="bottom-dock" aria-label="Main navigation">
+          <button class="nav-btn active" data-nav="home">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M11.3 3.4a1.2 1.2 0 0 1 1.4 0l8 6.3a1 1 0 0 1 .38.79V19a2 2 0 0 1-2 2h-4.3a.8.8 0 0 1-.8-.8v-4.6a1.4 1.4 0 0 0-1.4-1.4h-1.2a1.4 1.4 0 0 0-1.4 1.4v4.6a.8.8 0 0 1-.8.8H5a2 2 0 0 1-2-2v-8.5a1 1 0 0 1 .38-.79l8-6.3Z"/>
+            </svg>
+            <span>Home</span>
+            <span class="nav-indicator"></span>
+          </button>
+
+          <button class="nav-btn" data-nav="family">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="8.5" r="3"></circle>
+              <path d="M3.5 19c0-2.9 2.4-4.8 5.5-4.8s5.5 1.9 5.5 4.8"></path>
+              <circle cx="16.5" cy="9.5" r="2.3"></circle>
+              <path d="M15.8 14.4c2.4.3 4.4 1.8 4.7 4.6"></path>
+            </svg>
+            <span>Family</span>
+            <span class="nav-indicator"></span>
+          </button>
+
+          <div class="nav-fab-slot">
+            <button class="center-fab" id="btnCenterFab" aria-label="Quick Add">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M13.5 22.2C8.9 21.4 5.3 17.6 4.9 12.4C4.7 9.8 5.5 7.5 6.8 6C10.8 7 13.8 10.5 14.4 15.1C14.7 17.5 14.3 20 13.5 22.2Z" fill="#1F1730"/>
+                <path d="M14.5 22.2C19.1 21.4 22.7 17.6 23.1 12.4C23.3 9.8 22.5 7.5 21.2 6C17.2 7 14.2 10.5 13.6 15.1C13.3 17.5 13.7 20 14.5 22.2Z" fill="#514270"/>
+              </svg>
+            </button>
+          </div>
+
+          <button class="nav-btn" data-nav="organise">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 7.5 6 9l2.5-2.5M4.5 13l1.5 1.5L8.5 12M4.5 18.5 6 20l2.5-2.5"></path>
+              <line x1="11.5" y1="8" x2="19.5" y2="8"></line>
+              <line x1="11.5" y1="13.5" x2="19.5" y2="13.5"></line>
+              <line x1="11.5" y1="19" x2="17.5" y2="19"></line>
+            </svg>
+            <span>Organise</span>
+            <span class="nav-indicator"></span>
+          </button>
+
+          <button class="nav-btn" data-nav="settings">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+            <span>Settings</span>
+            <span class="nav-indicator"></span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- ==================== MODAL 1: WHO'S USING THE TRACKER? ==================== -->
+      <div class="sheet-backdrop centered" id="sheetWho" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-header" style="margin-bottom:10px;">
+            <h3 class="sheet-title">Who's using the tracker?</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+
+          <div class="chip-group" style="margin-top:0;">
+            <button type="button" class="choice-chip" id="modalPickWifey">I'm Wifey</button>
+            <button type="button" class="choice-chip" id="modalPickHusband">I'm Husband</button>
+          </div>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:10px;line-height:1.4;">
+            This only changes the greeting and the default "who" on this device.
+          </p>
+
+          <label class="form-label" for="inputWifeyName">Your name <span style="color:var(--partner-wifey);">(pastel blue)</span></label>
+          <input type="text" class="dark-input" id="inputWifeyName" style="width:100%;" value="Wifey" />
+
+          <label class="form-label" for="inputHusbandName">Husband's name <span style="color:var(--partner-husband);">(sage green)</span></label>
+          <input type="text" class="dark-input" id="inputHusbandName" style="width:100%;" value="Husband" />
+
+          <div style="display:flex;gap:8px;margin-top:18px;align-items:center;">
+            <button type="button" class="status-chip-btn" id="btnModalSignOut" style="min-height:42px;padding:0 13px;">Sign out</button>
+            <button type="button" class="status-chip-btn" data-close-sheet style="min-height:42px;padding:0 13px;margin-left:auto;">Cancel</button>
+            <button type="button" class="pill-btn btn-primary-pill" id="btnSaveNames" style="height:42px;min-width:110px;">Save names</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 2: CENTER FAB QUICK ADD (ALL 7 MODULES) ==================== -->
+      <div class="sheet-backdrop" id="sheetFab" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Quick Add · Rumah Kita</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+
+          <div class="fab-grid">
+            <button class="fab-action-tile" data-fab-action="task">
+              <div class="fab-tile-icon">✨</div>
+              <div>
+                <div class="fab-tile-title">Daily Task</div>
+                <div class="fab-tile-sub">Tugasan rumah</div>
+              </div>
+            </button>
+            <button class="fab-action-tile" data-fab-action="stock">
+              <div class="fab-tile-icon">📦</div>
+              <div>
+                <div class="fab-tile-title">Home Stock</div>
+                <div class="fab-tile-sub">Auto-sync Groceries</div>
+              </div>
+            </button>
+            <button class="fab-action-tile" data-fab-action="goal">
+              <div class="fab-tile-icon">🎯</div>
+              <div>
+                <div class="fab-tile-title">Goal</div>
+                <div class="fab-tile-sub">Sasaran bersama</div>
+              </div>
+            </button>
+            <button class="fab-action-tile" data-fab-action="plan">
+              <div class="fab-tile-icon">📅</div>
+              <div>
+                <div class="fab-tile-title">Calendar Plan</div>
+                <div class="fab-tile-sub">Pelan &amp; jadual</div>
+              </div>
+            </button>
+            <button class="fab-action-tile" data-fab-action="money">
+              <div class="fab-tile-icon">💰</div>
+              <div>
+                <div class="fab-tile-title">Money (In/Out)</div>
+                <div class="fab-tile-sub">Catat RM &amp; resit</div>
+              </div>
+            </button>
+            <button class="fab-action-tile" data-fab-action="bill">
+              <div class="fab-tile-icon">🧾</div>
+              <div>
+                <div class="fab-tile-title">Bill</div>
+                <div class="fab-tile-sub">Bil berkala &amp; PDF</div>
+              </div>
+            </button>
+            <button class="fab-action-tile wide" data-fab-action="vehicle">
+              <div class="fab-tile-icon">🚗</div>
+              <div>
+                <div class="fab-tile-title">Vehicle Reminder</div>
+                <div class="fab-tile-sub">Roadtax, insurans, servis &amp; dokumen kenderaan</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 3: ADD / VIEW CALENDAR PLAN ==================== -->
+      <div class="sheet-backdrop" id="sheetPlan" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title" id="planSheetHeading">Tambah Pelan Kalendar</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+          <div id="planDayExisting" style="margin-bottom:8px;"></div>
+          <label class="form-label" for="planTitleInput">Tajuk pelan</label>
+          <input type="text" class="dark-input" id="planTitleInput" style="width:100%;" placeholder="Contoh: Dinner ulang tahun / Servis kereta" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+            <div>
+              <label class="form-label" for="planDateInput" style="margin-top:4px;">Tarikh</label>
+              <input type="date" class="dark-input" id="planDateInput" style="width:100%;" />
+            </div>
+            <div>
+              <label class="form-label" for="planTimeInput" style="margin-top:4px;">Masa</label>
+              <input type="text" class="dark-input" id="planTimeInput" style="width:100%;" value="8:00 pm" />
+            </div>
+          </div>
+          <label class="form-label" for="planOwnerSelect">Siapa</label>
+          <select class="dark-input" id="planOwnerSelect" style="width:100%;"></select>
+          <button class="primary-cta" id="btnSavePlan">Simpan Pelan</button>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 4: ADD MONEY (IN / OUT + RECEIPT) ==================== -->
+      <div class="sheet-backdrop" id="sheetMoney" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Rekod Kewangan (RM)</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+          <div class="chip-group" id="moneyTypeChips" style="margin-top:0;">
+            <button type="button" class="choice-chip active" data-mtype="out">↑ Going out</button>
+            <button type="button" class="choice-chip" data-mtype="in">↓ Money in</button>
+          </div>
+          <label class="form-label" for="moneyLabelInput">Keterangan</label>
+          <input type="text" class="dark-input" id="moneyLabelInput" style="width:100%;" placeholder="Contoh: Barang dapur Jaya Grocer / Gaji" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="form-label" for="moneyAmountInput">Jumlah (RM)</label>
+              <input type="number" min="0.01" step="0.01" class="dark-input" id="moneyAmountInput" style="width:100%;" placeholder="120" />
+            </div>
+            <div>
+              <label class="form-label" for="moneyWhoSelect">Oleh</label>
+              <select class="dark-input" id="moneyWhoSelect" style="width:100%;"></select>
+            </div>
+          </div>
+          <div class="attach-field">
+            <input type="file" id="inputAttMoney" accept="image/*,application/pdf" style="display:none;" />
+            <button type="button" class="attach-drop-btn" id="btnPickAttMoney">📎 Lampir resit / PDF (≤10MB · Google Drive)</button>
+            <div class="attach-preview-bar" id="previewAttMoney">
+              <div class="attach-thumb" id="thumbAttMoney">📎</div>
+              <div class="attach-preview-info">
+                <div class="attach-preview-name" id="nameAttMoney"></div>
+                <div class="attach-preview-meta" id="metaAttMoney"></div>
+              </div>
+              <button type="button" class="attach-clear-btn" id="btnClearAttMoney" aria-label="Buang lampiran">✕</button>
+            </div>
+          </div>
+          <button class="primary-cta" id="btnSaveMoney">Simpan Transaksi</button>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 5: ADD DAILY TASK ==================== -->
+      <div class="sheet-backdrop" id="sheetTask" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Tambah Daily Task</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+          <label class="form-label" for="taskTitleInput">Tugasan</label>
+          <input type="text" class="dark-input" id="taskTitleInput" style="width:100%;" placeholder="Contoh: Kemas dapur &amp; buang sampah" />
+          <label class="form-label" for="taskWhoSelect">Tanggungjawab</label>
+          <select class="dark-input" id="taskWhoSelect" style="width:100%;"></select>
+          <button class="primary-cta" id="btnSaveTask">Tambah Tugasan</button>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 6: ADD HOME STOCK ==================== -->
+      <div class="sheet-backdrop" id="sheetStock" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Tambah Home Stock</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+          <label class="form-label" for="stockNameInput">Nama barang rumah</label>
+          <input type="text" class="dark-input" id="stockNameInput" style="width:100%;" placeholder="Contoh: Minyak masak 5kg / Telur" />
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <div>
+              <label class="form-label" for="stockQtyInput">Semasa</label>
+              <input type="number" min="0" class="dark-input" id="stockQtyInput" style="width:100%;" value="1" />
+            </div>
+            <div>
+              <label class="form-label" for="stockMinInput">Minimum</label>
+              <input type="number" min="0" class="dark-input" id="stockMinInput" style="width:100%;" value="2" />
+            </div>
+            <div>
+              <label class="form-label" for="stockUnitInput">Unit</label>
+              <input type="text" class="dark-input" id="stockUnitInput" style="width:100%;" value="pek" />
+            </div>
+          </div>
+          <p style="font-size:11.5px;color:var(--accent-warm);margin-top:8px;">Jika Semasa ≤ Minimum, item automatik masuk senarai Groceries.</p>
+          <button class="primary-cta" id="btnSaveStock">Simpan Stok</button>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 7: ADD BILL (with Attachment) ==================== -->
+      <div class="sheet-backdrop" id="sheetBill" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Tambah Bil Berkala</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+          <label class="form-label" for="billNameInput">Nama bil</label>
+          <input type="text" class="dark-input" id="billNameInput" style="width:100%;" placeholder="Contoh: Bil Elektrik TNB" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="form-label" for="billAmountInput">Jumlah (RM)</label>
+              <input type="number" min="0.01" step="0.01" class="dark-input" id="billAmountInput" style="width:100%;" placeholder="185" />
+            </div>
+            <div>
+              <label class="form-label" for="billDueInput">Tarikh akhir</label>
+              <input type="date" class="dark-input" id="billDueInput" style="width:100%;" />
+            </div>
+          </div>
+          <div class="attach-field">
+            <input type="file" id="inputAttBill" accept="image/*,application/pdf" style="display:none;" />
+            <button type="button" class="attach-drop-btn" id="btnPickAttBill">📎 Lampir bil PDF / resit (≤10MB · Google Drive)</button>
+            <div class="attach-preview-bar" id="previewAttBill">
+              <div class="attach-thumb" id="thumbAttBill">📎</div>
+              <div class="attach-preview-info">
+                <div class="attach-preview-name" id="nameAttBill"></div>
+                <div class="attach-preview-meta" id="metaAttBill"></div>
+              </div>
+              <button type="button" class="attach-clear-btn" id="btnClearAttBill" aria-label="Buang lampiran">✕</button>
+            </div>
+          </div>
+          <button class="primary-cta" id="btnSaveBill">Simpan Bil</button>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 8: ADD VEHICLE (with Attachment) ==================== -->
+      <div class="sheet-backdrop" id="sheetVehicle" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Tambah Rekod Kenderaan</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+          <label class="form-label" for="vehNameInput">Nama &amp; nombor plat</label>
+          <input type="text" class="dark-input" id="vehNameInput" style="width:100%;" placeholder="Contoh: Perodua Ativa (VKM 4821)" />
+          <label class="form-label" for="vehServiceInput">Servis seterusnya</label>
+          <input type="text" class="dark-input" id="vehServiceInput" style="width:100%;" placeholder="Contoh: 20 Jan · 40,000 km" />
+          <label class="form-label" for="vehRoadtaxInput">Tamat tempoh roadtax (YYYY-MM-DD)</label>
+          <input type="date" class="dark-input" id="vehRoadtaxInput" style="width:100%;" />
+          <div class="attach-field">
+            <input type="file" id="inputAttVehicle" accept="image/*,application/pdf" style="display:none;" />
+            <button type="button" class="attach-drop-btn" id="btnPickAttVehicle">📎 Lampir polisi insurans / resit servis (≤10MB)</button>
+            <div class="attach-preview-bar" id="previewAttVehicle">
+              <div class="attach-thumb" id="thumbAttVehicle">📎</div>
+              <div class="attach-preview-info">
+                <div class="attach-preview-name" id="nameAttVehicle"></div>
+                <div class="attach-preview-meta" id="metaAttVehicle"></div>
+              </div>
+              <button type="button" class="attach-clear-btn" id="btnClearAttVehicle" aria-label="Buang lampiran">✕</button>
+            </div>
+          </div>
+          <button class="primary-cta" id="btnSaveVehicle">Simpan Kenderaan</button>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 9: GLOBAL SEARCH ==================== -->
+      <div class="sheet-backdrop" id="sheetSearch" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Carian Rumah Kita</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+          <input type="search" class="dark-input" id="globalSearchInput" style="width:100%;" placeholder="Cari tugasan, stok, bil, pelan, transaksi..." autocomplete="off" />
+          <div id="searchResults" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- ==================== SHEET 10: ATTACHMENT LIGHTBOX VIEWER ==================== -->
+      <div class="sheet-backdrop centered" id="sheetLightbox" role="dialog" aria-modal="true" aria-hidden="true" inert>
+        <div class="sheet-panel">
+          <div class="sheet-header" style="margin-bottom:4px;">
+            <h3 class="sheet-title" id="lightboxTitle" style="font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Lampiran</h3>
+            <button class="sheet-close" data-close-sheet aria-label="Tutup">✕</button>
+          </div>
+          <div class="lightbox-stage" id="lightboxStage"></div>
+          <div class="lightbox-meta" id="lightboxMeta"></div>
+          <div class="lightbox-actions">
+            <a class="soft-btn primary" id="btnLightboxDownload" href="#" download style="display:none;">⬇ Muat Turun</a>
+            <a class="soft-btn" id="btnLightboxDrive" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">☁️ Drive</a>
+            <button type="button" class="soft-btn danger" id="btnLightboxDelete">Padam</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <div class="stage-caption" aria-hidden="true">
+      <span>Rumah Kita v2</span>
+      <span class="dot"></span>
+      <span>Twilight Plum PWA · Google Sheets, Drive &amp; Telegram Smart Sync</span>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/sync.js"></script>
+  <script src="./js/ui-modals.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
